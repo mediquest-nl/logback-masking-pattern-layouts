@@ -9,7 +9,8 @@
    (io.sentry Sentry SentryEvent SentryOptions SentryOptions$BeforeSendCallback)
    (io.sentry.protocol SentryException)
    (java.io ByteArrayInputStream)
-   (nl.mediquest.logback SentryAppender)))
+   (nl.mediquest.logback SentryAppender)
+   (org.slf4j LoggerFactory)))
 
 (def refused-row
   (str "ERROR: new row violates check constraint for foo@bar.baz\n"
@@ -29,19 +30,19 @@
   "The event for Sentry of an error with `message` and `exception`."
   [message exception]
   (let [events (atom [])
-        context (LoggerContext.)
+        context (LoggerFactory/getILoggerFactory)
         appender (doto (SentryAppender.)
                    (.setContext context)
                    (.setOptions (options events))
                    (.start))
-        ^Logger logger (doto (.getLogger context "test")
-                         (.setLevel Level/INFO)
+        ^Logger logger (doto (.getLogger context "sentry-appender-test")
+                         (.setAdditive false)
                          (.addAppender appender))]
     (try
       (.error logger ^String message ^Throwable exception)
       (first @events)
       (finally
-        (.stop context)
+        (.detachAndStopAllAppenders logger)
         (Sentry/close)))))
 
 (defn exception-messages [^SentryEvent event]
