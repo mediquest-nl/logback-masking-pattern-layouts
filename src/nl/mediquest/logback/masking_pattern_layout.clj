@@ -16,7 +16,7 @@
              [setReplacement [String] void]
              [setUseDefaultMediquestReplacements [Boolean] void]])
   (:require
-   [nl.mediquest.logback.util :refer [scrub default-re->replacement]]))
+   [nl.mediquest.logback.util :refer [scrub re-replacement-pairs]]))
 
 (defn -init
   []
@@ -31,18 +31,7 @@
 (defn -setUseDefaultMediquestReplacements [this use?]
   (swap! (.state this) assoc :use-default-replacements? use?))
 
-(defn use-default-replacements? [{:keys [use-default-replacements?] :as _state}]
-  use-default-replacements?)
-
-(defn get-custom-re->replacements [{:keys [regexes replacements] :as _state}]
-  (apply array-map (interleave regexes replacements)))
-
-(defn get-re->replacement [state]
-  (merge (get-custom-re->replacements state)
-         (when (use-default-replacements? state)
-           default-re->replacement)))
-
 (defn -doLayout [this event]
   (let [msg (. this superDoLayout event)
-        re->replacement (get-re->replacement @(.state this))]
-    (str (scrub msg re->replacement) "\n")))
+        pairs (re-replacement-pairs @(.state this))]
+    (str (scrub msg pairs) "\n")))

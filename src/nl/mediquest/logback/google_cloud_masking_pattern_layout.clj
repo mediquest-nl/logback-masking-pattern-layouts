@@ -18,7 +18,7 @@
   (:require
    [cheshire.core :as json]
    [clojure.string :as string]
-   [nl.mediquest.logback.util :refer [scrub default-re->replacement]])
+   [nl.mediquest.logback.util :refer [scrub re-replacement-pairs]])
   (:import
    (ch.qos.logback.classic Level)
    (ch.qos.logback.classic.pattern ThrowableProxyConverter)))
@@ -40,17 +40,6 @@
 (defn -setUseDefaultMediquestReplacements [this use?]
   (swap! (.state this) assoc :use-default-replacements? use?))
 
-(defn use-default-replacements? [{:keys [use-default-replacements?] :as _state}]
-  use-default-replacements?)
-
-(defn get-custom-re->replacements [{:keys [regexes replacements] :as _state}]
-  (apply array-map (interleave regexes replacements)))
-
-(defn get-re->replacement [state]
-  (merge (get-custom-re->replacements state)
-         (when (use-default-replacements? state)
-           default-re->replacement)))
-
 (def logback-level->gcloud-level
   {Level/ALL "DEBUG"
    Level/TRACE "DEBUG"
@@ -69,18 +58,18 @@
 (defn add-stacktrace [msg stacktrace]
   (str msg \newline stacktrace))
 
-(defn message [msg stacktrace re->replacement]
+(defn message [msg stacktrace pairs]
   (let [enriched-msg (cond-> msg
                        (add-stacktrace? stacktrace)
                        (add-stacktrace stacktrace))]
-    (scrub enriched-msg re->replacement)))
+    (scrub enriched-msg pairs)))
 
 (defn -doLayout [this event]
   (let [msg (. this superDoLayout event)
         stacktrace (. tpc convert event)
-        re->replacement (get-re->replacement @(.state this))]
+        pairs (re-replacement-pairs @(.state this))]
     (str (json/encode
-          {:message (message msg stacktrace re->replacement)
+          {:message (message msg stacktrace pairs)
            :severity (severity event)
            :thread (.getThreadName event)
            :logger (.getLoggerName event)})
