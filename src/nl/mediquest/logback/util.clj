@@ -29,7 +29,7 @@
    #"(?i)(e-mail(?:=\s*|\:\s*|\s*|=\s*))\".*\"" "$1*****"
    #"(postgresql:\/\/.*:)[\s\S]*@" "$1*****@"))
 
-(defn re-replacement-pairs
+(defn get-re->replacement
   "The regexes with their replacements to apply for the `state` of a layout,
   in order: the custom ones, then the default ones when it uses those. As
   pairs, since a map of this size does not keep its order."
@@ -38,8 +38,8 @@
           (when use-default-replacements?
             default-re->replacement)))
 
-(defn scrub [message re-replacement-pairs]
+(defn scrub [message re->replacement]
   (reduce (fn [text [regex replacement]]
             (string/replace text regex replacement))
           message
-          re-replacement-pairs))
+          re->replacement))

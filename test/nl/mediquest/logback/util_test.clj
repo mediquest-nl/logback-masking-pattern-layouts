@@ -47,13 +47,13 @@
     (let [message (str "postgresql://127.0.0.1:5432/db " (string/join (repeat 100000 "x")))]
       (is (= message (sut/scrub message sut/default-re->replacement))))))
 
-(deftest re-replacement-pairs-test
+(deftest get-re->replacement-test
   (testing "should keep the order, the custom ones before the default ones"
     (is (= (cons ["custom" "replacement"] (seq sut/default-re->replacement))
-           (sut/re-replacement-pairs {:regexes ["custom"]
-                                      :replacements ["replacement"]
-                                      :use-default-replacements? true}))))
+           (sut/get-re->replacement {:regexes ["custom"]
+                                     :replacements ["replacement"]
+                                     :use-default-replacements? true}))))
   (testing "should leave out the default ones unless asked for"
     (is (= [["custom" "replacement"]]
-           (sut/re-replacement-pairs {:regexes ["custom"]
-                                      :replacements ["replacement"]})))))
+           (sut/get-re->replacement {:regexes ["custom"]
+                                     :replacements ["replacement"]})))))

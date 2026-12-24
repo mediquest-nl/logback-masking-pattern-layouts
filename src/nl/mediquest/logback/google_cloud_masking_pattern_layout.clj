@@ -18,7 +18,7 @@
   (:require
    [cheshire.core :as json]
    [clojure.string :as string]
-   [nl.mediquest.logback.util :refer [scrub re-replacement-pairs]])
+   [nl.mediquest.logback.util :refer [get-re->replacement scrub]])
   (:import
    (ch.qos.logback.classic Level)
    (ch.qos.logback.classic.pattern ThrowableProxyConverter)))
@@ -58,18 +58,18 @@
 (defn add-stacktrace [msg stacktrace]
   (str msg \newline stacktrace))
 
-(defn message [msg stacktrace pairs]
+(defn message [msg stacktrace re->replacement]
   (let [enriched-msg (cond-> msg
                        (add-stacktrace? stacktrace)
                        (add-stacktrace stacktrace))]
-    (scrub enriched-msg pairs)))
+    (scrub enriched-msg re->replacement)))
 
 (defn -doLayout [this event]
   (let [msg (. this superDoLayout event)
         stacktrace (. tpc convert event)
-        pairs (re-replacement-pairs @(.state this))]
+        re->replacement (get-re->replacement @(.state this))]
     (str (json/encode
-          {:message (message msg stacktrace pairs)
+          {:message (message msg stacktrace re->replacement)
            :severity (severity event)
            :thread (.getThreadName event)
            :logger (.getLoggerName event)})

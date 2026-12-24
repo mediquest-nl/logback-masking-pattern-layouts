@@ -16,7 +16,7 @@
              [setReplacement [String] void]
              [setUseDefaultMediquestReplacements [Boolean] void]])
   (:require
-   [nl.mediquest.logback.util :refer [scrub re-replacement-pairs]]))
+   [nl.mediquest.logback.util :refer [get-re->replacement scrub]]))
 
 (defn -init
   []
@@ -33,5 +33,5 @@
 
 (defn -doLayout [this event]
   (let [msg (. this superDoLayout event)
-        pairs (re-replacement-pairs @(.state this))]
-    (str (scrub msg pairs) "\n")))
+        re->replacement (get-re->replacement @(.state this))]
+    (str (scrub msg re->replacement) "\n")))
