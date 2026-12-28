@@ -18,7 +18,7 @@
   (:require
    [cheshire.core :as json]
    [clojure.string :as string]
-   [nl.mediquest.logback.util :refer [scrub default-re->replacement]])
+   [nl.mediquest.logback.util :refer [get-re->replacement scrub]])
   (:import
    (ch.qos.logback.classic Level)
    (ch.qos.logback.classic.pattern ThrowableProxyConverter)))
@@ -39,17 +39,6 @@
 
 (defn -setUseDefaultMediquestReplacements [this use?]
   (swap! (.state this) assoc :use-default-replacements? use?))
-
-(defn use-default-replacements? [{:keys [use-default-replacements?] :as _state}]
-  use-default-replacements?)
-
-(defn get-custom-re->replacements [{:keys [regexes replacements] :as _state}]
-  (apply array-map (interleave regexes replacements)))
-
-(defn get-re->replacement [state]
-  (merge (get-custom-re->replacements state)
-         (when (use-default-replacements? state)
-           default-re->replacement)))
 
 (def logback-level->gcloud-level
   {Level/ALL "DEBUG"
